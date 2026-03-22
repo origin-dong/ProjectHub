@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# User data (auto-generated on first run)
+backend/assets.json
+backend/property-defs.json
+backend/settings.json
+backend/projects.json
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
