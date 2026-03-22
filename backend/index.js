@@ -166,14 +166,23 @@ async function getGitInfo(assetPath) {
     const execOpts = { cwd: assetPath, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 3000, shell: true };
     try {
         const branch = execSync('git rev-parse --abbrev-ref HEAD', execOpts).trim();
-        const log = execSync('git log -1 --format=%s|||%cr', execOpts).trim();
+        const log = execSync('git log -1 --format=%s__SEP__%cr', execOpts).trim();
         const statusRaw = execSync('git status --short', execOpts).trim();
-        const parts = log.split('|||');
+        const parts = log.split('__SEP__');
+        let remoteUrl = '';
+        try { remoteUrl = execSync('git remote get-url origin', execOpts).trim(); } catch {}
+        // Convert SSH to HTTPS for clickable link
+        if (remoteUrl.startsWith('git@')) {
+            remoteUrl = remoteUrl.replace(/^git@([^:]+):/, 'https://$1/').replace(/\.git$/, '');
+        } else if (remoteUrl.endsWith('.git')) {
+            remoteUrl = remoteUrl.slice(0, -4);
+        }
         const data = {
             branch,
             lastCommit: parts[0] || '',
             lastCommitTime: parts[1] || '',
-            changedFiles: statusRaw ? statusRaw.split('\n').filter(Boolean).length : 0
+            changedFiles: statusRaw ? statusRaw.split('\n').filter(Boolean).length : 0,
+            remoteUrl: remoteUrl || ''
         };
         gitCache.set(assetPath, { ts: Date.now(), data });
         return data;

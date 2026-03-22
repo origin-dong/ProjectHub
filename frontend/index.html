@@ -1324,9 +1324,18 @@ const GitPanel=({assetId})=>{
     api(`/api/git/${assetId}`).then(setGit).catch(()=>setGit(null));
   },[assetId]);
   if(!git||!git.hasGit)return null;
+  const site=git.remoteUrl?detectSite(git.remoteUrl):null;
   return(
     <div style={{marginTop:12}}>
-      <div style={{fontSize:11,fontWeight:600,...S.textMuted,marginBottom:6,textTransform:'uppercase',letterSpacing:'0.08em'}}>Git</div>
+      <div style={{display:'flex',alignItems:'center',marginBottom:6}}>
+        <div style={{fontSize:11,fontWeight:600,...S.textMuted,textTransform:'uppercase',letterSpacing:'0.08em'}}>Git</div>
+        {site&&<a href={git.remoteUrl} target="_blank" rel="noopener noreferrer"
+          onClick={e=>e.stopPropagation()}
+          style={{marginLeft:'auto',fontSize:10,fontWeight:500,padding:'1px 6px',borderRadius:4,
+            background:site.color+'22',color:site.color,textDecoration:'none',border:`1px solid ${site.color}44`}}>
+          {site.label}
+        </a>}
+      </div>
       <div style={{background:'var(--bg-elevated)',border:'1px solid var(--border-base)',borderRadius:6,padding:10}}>
         <div style={{display:'flex',gap:6,alignItems:'center',marginBottom:git.lastCommit?4:0}}>
           <Icon name="git-branch" size={12} style={{color:'var(--text-muted)'}}/>
